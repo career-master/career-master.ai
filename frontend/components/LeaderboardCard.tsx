@@ -119,7 +119,7 @@ export default function LeaderboardCard() {
               return (
                 <div key={player.userId} className="flex flex-col items-center">
                   <ProfileAvatar3D
-                    src={player.profilePicture}
+                    src={undefined}
                     name={player.name}
                     size="lg"
                     className={`mb-2 border-2 ${config.border} shadow-lg`}

@@ -78,6 +78,7 @@ export default function Menubar() {
   const testByClassOptions = [
     { label: 'Class 3-10', href: '/tests/class-3-10' },
     { label: '10+2', href: '/tests/10-plus-2' },
+    { label: 'BTech', href: '/tests/degree' },
     { label: 'Degree', href: '/tests/degree' },
     { label: 'PG', href: '/tests/pg' },
     { label: 'Ph.D', href: '/tests/phd' },
@@ -101,14 +102,17 @@ export default function Menubar() {
     <nav className="w-full bg-pink-600 shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Left: Logo */}
-          <Link href="/" className="flex items-center">
+          {/* Left: Logo + brand text */}
+          <Link href="/" className="flex items-center gap-2.5">
             <span className="inline-flex bg-white rounded-xl overflow-hidden shadow-sm">
-              <img 
-                src="/logo.jpeg" 
-                alt="CareerMaster.AI Logo" 
+              <img
+                src="/logo.jpeg"
+                alt="CareerMaster.AI Logo"
                 className="h-12 w-auto block"
               />
+            </span>
+            <span className="hidden sm:inline text-white font-extrabold tracking-tight text-xl md:text-2xl lg:text-3xl leading-none">
+              CAREERMASTER.AI
             </span>
           </Link>
 
@@ -181,10 +185,6 @@ export default function Menubar() {
                 </div>
               )}
             </div>
-
-            <Link href="#clients" className="text-white font-medium hover:text-pink-200 transition-colors">
-              Clients
-            </Link>
 
             <Link href="#pricing" className="text-white font-medium hover:text-blue-100 transition-colors">
               Pricing Table

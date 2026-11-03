@@ -100,8 +100,7 @@ class ReportsRepository {
           $project: {
             userId: '$_id',
             name: { $ifNull: ['$user.name', 'Unknown'] },
-            email: { $ifNull: ['$user.email', ''] },
-            profilePicture: { $ifNull: ['$user.profilePicture', ''] },
+            // Privacy: never expose other students' emails or photos on public leaderboards
             totalAttempts: 1,
             totalMarksObtained: 1,
             totalMarksPossible: 1,
@@ -232,11 +231,11 @@ class ReportsRepository {
       const userData = topPerformers[userIndex];
       const userRank = userIndex + 1;
 
-      // Get users above and below
-      const aboveUsers = topPerformers.slice(
-        Math.max(0, userIndex - 3),
-        userIndex
-      );
+      // Own photo only — never return other students' profile pictures or emails
+      const User = require('../user/users.model');
+      const self = await User.findById(userId).select('profilePicture').lean();
+
+      const aboveUsers = topPerformers.slice(Math.max(0, userIndex - 3), userIndex);
       const belowUsers = topPerformers.slice(
         userIndex + 1,
         Math.min(topPerformers.length, userIndex + 4)
@@ -247,7 +246,8 @@ class ReportsRepository {
         totalUsers: topPerformers.length,
         userData: {
           ...userData,
-          rank: userRank
+          rank: userRank,
+          profilePicture: self?.profilePicture || ''
         },
         aboveUsers,
         belowUsers
@@ -266,7 +266,7 @@ class ReportsRepository {
   static async getQuizLeaderboard(quizId, limit = 10) {
     try {
       const attempts = await QuizAttempt.find({ quizId })
-        .populate('userId', 'name email')
+        .populate('userId', 'name')
         .sort({ percentage: -1, submittedAt: -1 })
         .limit(limit)
         .lean();
@@ -274,8 +274,7 @@ class ReportsRepository {
       const leaderboard = attempts.map((attempt, index) => ({
         rank: index + 1,
         userId: attempt.userId._id,
-        name: attempt.userId.name || attempt.userId.email.split('@')[0],
-        email: attempt.userId.email,
+        name: attempt.userId?.name || 'Student',
         marksObtained: attempt.marksObtained,
         totalMarks: attempt.totalMarks,
         percentage: attempt.percentage,

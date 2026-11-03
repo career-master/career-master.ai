@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import ProfileAvatar3D from '@/components/ProfileAvatar3D';
 
 export default function DashboardLayout({
   children,
@@ -201,9 +202,12 @@ export default function DashboardLayout({
         {/* User Profile Section */}
         <div className="border-t border-gray-700 p-4">
           <div className="flex items-center">
-            <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
-              {user?.name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
-            </div>
+            <ProfileAvatar3D
+              src={user?.profilePicture}
+              name={user?.name || user?.email || 'User'}
+              size="md"
+              className="flex-shrink-0 ring-2 ring-purple-400/40"
+            />
             {!collapsed && (
               <div className="ml-3 flex-1 min-w-0">
                 <p className="text-sm font-medium text-white truncate">{user?.name || 'User'}</p>

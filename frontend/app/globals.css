@@ -170,7 +170,7 @@ body {
   }
 
   .animate-scroll {
-    animation: scroll 30s linear infinite;
+    animation: scroll 18s linear infinite;
   }
 
   @keyframes scroll-reverse {
@@ -183,7 +183,7 @@ body {
   }
 
   .animate-scroll-reverse {
-    animation: scroll-reverse 30s linear infinite;
+    animation: scroll-reverse 18s linear infinite;
   }
 
   .animate-scroll-slow {
@@ -204,7 +204,7 @@ body {
   }
 
   .animate-scroll-vertical {
-    animation: scroll-vertical 15s linear infinite;
+    animation: scroll-vertical 8s linear infinite;
   }
 
   .animate-scroll-vertical:hover {
@@ -221,7 +221,7 @@ body {
   }
 
   .animate-scroll-vertical-reverse {
-    animation: scroll-vertical-reverse 15s linear infinite;
+    animation: scroll-vertical-reverse 8s linear infinite;
   }
 
   .animate-scroll-vertical-reverse:hover {

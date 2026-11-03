@@ -89,7 +89,7 @@ export default function HomeTopStudents() {
             <div className="absolute right-3 top-3 text-3xl font-black text-black/10">#{r.rank}</div>
             <div className="flex items-center gap-3">
               <ProfileAvatar3D
-                src={r.profilePicture}
+                src={undefined}
                 name={r.name}
                 size="xl"
                 className="ring-2 ring-white shadow-md"

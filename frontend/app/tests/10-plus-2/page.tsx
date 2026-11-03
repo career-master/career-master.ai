@@ -117,11 +117,16 @@ export default function TenPlus2Page() {
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-8 leading-relaxed">
-                Comprehensive preparation for <span className="font-semibold text-indigo-600 dark:text-indigo-400">Academic Exams</span>, 
-                <span className="font-semibold text-rose-600 dark:text-rose-400"> EAMCET, NEET</span>, 
-                <span className="font-semibold text-blue-600 dark:text-blue-400"> MPC & BiPC Entrance Exams</span>, and 
+              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-4 leading-relaxed">
+                Comprehensive preparation for <span className="font-semibold text-indigo-600 dark:text-indigo-400">Academic Exams</span>,
+                <span className="font-semibold text-rose-600 dark:text-rose-400"> EAMCET, NEET</span>,
+                <span className="font-semibold text-blue-600 dark:text-blue-400"> MPC & BiPC Entrance Exams</span>, and
                 <span className="font-semibold text-amber-600 dark:text-amber-400"> Scholarship Exams</span> across all boards
+              </p>
+              <p className="text-base text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-8 text-justify leading-relaxed">
+                Intermediate (10+2) learners get board revision plus competitive drill in Physics, Chemistry,
+                Mathematics, and Biology. Ideal bridge for BTech and medical aspirants who need both board marks
+                and entrance rank practice in one place.
               </p>
 
               {/* Boards */}

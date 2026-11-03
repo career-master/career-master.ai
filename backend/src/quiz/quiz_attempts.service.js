@@ -25,9 +25,16 @@ class QuizAttemptService {
    */
   static async submitAttempt(quizId, userId, userEmail, answers, timeSpentInSeconds) {
     try {
-      // Profile completion gate (admin toggle: require 70% profile to attempt quiz)
+      // Get quiz first so sample (availableToEveryone) quizzes can bypass the profile gate
+      const quiz = await QuizRepository.getQuizById(quizId);
+      if (!quiz) {
+        throw new ErrorHandler(404, 'Quiz not found');
+      }
+
+      // Profile completion gate (admin toggle). Sample quizzes are always allowed.
       const settings = await getSettings();
-      if (settings.profileCompletionEnforced && userId) {
+      const isSampleQuiz = Boolean(quiz.availableToEveryone);
+      if (settings.profileCompletionEnforced && userId && !isSampleQuiz) {
         const user = await User.findById(userId);
         if (user) {
           const profileCompletion = SubjectJoinRequestService.calculateProfileCompletion(user);
@@ -35,16 +42,10 @@ class QuizAttemptService {
           if (profileCompletion < minPercent) {
             throw new ErrorHandler(
               400,
-              `Profile completion must be at least ${minPercent}% to attempt quizzes. Your profile is ${profileCompletion}% complete. Please complete your profile first.`
+              `Profile completion must be at least ${minPercent}% to attempt quizzes. Your profile is ${profileCompletion}% complete. Please complete your profile first. Sample quizzes are available without a complete profile.`
             );
           }
         }
-      }
-
-      // Get quiz
-      const quiz = await QuizRepository.getQuizById(quizId);
-      if (!quiz) {
-        throw new ErrorHandler(404, 'Quiz not found');
       }
 
       if (!quiz.isActive) {
@@ -415,22 +416,23 @@ class QuizAttemptService {
         if (quiz.availableFrom && now < quiz.availableFrom) return false;
         if (quiz.availableTo && now > quiz.availableTo) return false;
 
-        // Filter by course categories if user has selected courses
+        // Non-registered students: sample quizzes only
+        if (!userBatches || userBatches.length === 0) {
+          return Boolean(quiz.availableToEveryone);
+        }
+
+        // Registered students: batch-assigned quizzes (and optional course-category match)
         if (userSelectedCourses && userSelectedCourses.length > 0) {
           const quizCourseCategories = quiz.courseCategories || [];
-          // Show quiz if it has no course categories (available to all) OR matches user's selected courses
           if (quizCourseCategories.length > 0) {
-            const hasMatchingCourse = quizCourseCategories.some(cat => userSelectedCourses.includes(cat));
-            if (!hasMatchingCourse) {
-              return false; // Quiz doesn't match user's selected courses
-            }
+            const hasMatchingCourse = quizCourseCategories.some((cat) => userSelectedCourses.includes(cat));
+            if (!hasMatchingCourse) return false;
           }
         }
 
-        // Check if available to everyone
+        // Sample quizzes remain available to registered students too
         if (quiz.availableToEveryone) return true;
 
-        // Check if user's batches match quiz batches
         if (quiz.batches && quiz.batches.length > 0) {
           return quiz.batches.some((batch) => userBatches.includes(batch));
         }

@@ -12,6 +12,7 @@ import SubjectRequestModal from '@/components/SubjectRequestModal';
 import { toast } from 'react-hot-toast';
 import { useProfileSettings } from '@/contexts/ProfileSettingsContext';
 import { getProfileCompletion } from '@/lib/profileCompletion';
+import ProfileAvatar3D from '@/components/ProfileAvatar3D';
 
 interface DashboardStats {
   overview: {
@@ -77,58 +78,48 @@ function SubjectSuggestions({ user }: { user: any }) {
     const loadSubjects = async () => {
       try {
         setLoading(true);
-        // Fetch subjects - backend already filters based on user's selectedCourses and batches
+        // Backend filters: registered (batches) → assigned subjects only; non-registered → approval-only
         const res = await apiService.getSubjects({ page: 1, limit: 20, isActive: true });
         if (res.success && res.data?.items) {
           const userBatches = (user as any)?.batches || [];
           const userSelectedCourses = (user as any)?.profile?.selectedCourses || [];
-          
-          // Backend already filters by selectedCourses, but we can further prioritize here
-          // Filter subjects based on user's batches and preferences
+          const isRegistered = Array.isArray(userBatches) && userBatches.length > 0;
+
           const filtered = res.data.items.filter((subject: any) => {
-            // Check if subject has no batches assigned (null, undefined, or empty array)
-            const hasNoBatches = !subject.batches || 
-                                 (Array.isArray(subject.batches) && subject.batches.length === 0);
-            
-            // Show if no batches assigned (available to all) or user is in one of the batches
-            if (hasNoBatches) {
-              return true; // Available to everyone
+            if (!isRegistered) {
+              // Non-registered students use sample quizzes, not the open subject catalog
+              return Boolean(subject.requiresApproval);
             }
-            
-            // Check if user is in any of the subject's batches
-            if (Array.isArray(subject.batches) && userBatches.length > 0) {
-              return userBatches.some((b: string) => subject.batches.includes(b));
+            if (!Array.isArray(subject.batches) || subject.batches.length === 0) {
+              return Boolean(subject.requiresApproval);
             }
-            
-            return false;
+            return userBatches.some((b: string) => subject.batches.includes(b));
           });
-          
-          // Prioritize subjects that match user's selected courses
+
           const sorted = filtered.sort((a: any, b: any) => {
-            const aUnassigned = !a.batches || (Array.isArray(a.batches) && a.batches.length === 0);
-            const bUnassigned = !b.batches || (Array.isArray(b.batches) && b.batches.length === 0);
-            const aHasAccess = aUnassigned || userBatches.some((batch: string) => a.batches?.includes(batch));
-            const bHasAccess = bUnassigned || userBatches.some((batch: string) => b.batches?.includes(batch));
-            
-            // Check if subject matches user's selected courses
-            const aMatchesCourses = userSelectedCourses.length === 0 || 
-              !a.courseCategories || a.courseCategories.length === 0 ||
+            const aHasAccess =
+              Array.isArray(a.batches) && userBatches.some((batch: string) => a.batches?.includes(batch));
+            const bHasAccess =
+              Array.isArray(b.batches) && userBatches.some((batch: string) => b.batches?.includes(batch));
+            const aMatchesCourses =
+              userSelectedCourses.length === 0 ||
+              !a.courseCategories ||
+              a.courseCategories.length === 0 ||
               a.courseCategories.some((cat: string) => userSelectedCourses.includes(cat));
-            const bMatchesCourses = userSelectedCourses.length === 0 || 
-              !b.courseCategories || b.courseCategories.length === 0 ||
+            const bMatchesCourses =
+              userSelectedCourses.length === 0 ||
+              !b.courseCategories ||
+              b.courseCategories.length === 0 ||
               b.courseCategories.some((cat: string) => userSelectedCourses.includes(cat));
-            
-            // Prioritize: 1) Matches courses, 2) Has access, 3) Unassigned
-            if (aMatchesCourses && !bMatchesCourses) return -1;
-            if (!aMatchesCourses && bMatchesCourses) return 1;
+
             if (aHasAccess && !bHasAccess) return -1;
             if (!aHasAccess && bHasAccess) return 1;
-            if (aUnassigned && !bUnassigned) return -1;
-            if (!aUnassigned && bUnassigned) return 1;
+            if (aMatchesCourses && !bMatchesCourses) return -1;
+            if (!aMatchesCourses && bMatchesCourses) return 1;
             return 0;
           });
-          
-          const list = sorted.slice(0, 4); // Show max 4
+
+          const list = sorted.slice(0, 4);
           setSubjects(list);
 
           // Load progress for each subject in parallel
@@ -198,21 +189,39 @@ function SubjectSuggestions({ user }: { user: any }) {
     );
   }
 
+  const userBatches = (user as any)?.batches || [];
+  const isRegistered = Array.isArray(userBatches) && userBatches.length > 0;
+
   if (subjects.length === 0) {
     return (
-      <div className="text-center py-4">
-        <p className="text-gray-600 mb-2">No subjects available yet</p>
-        <Link href="/dashboard/subjects" className="text-purple-600 hover:underline text-sm font-medium">
-          Browse All Subjects
-        </Link>
+      <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center">
+        {isRegistered ? (
+          <>
+            <p className="text-gray-700 mb-2 font-medium">No courses assigned to your batch yet</p>
+            <p className="text-sm text-gray-500 mb-3">Ask your institution to assign subjects, or browse what is available.</p>
+            <Link href="/dashboard/subjects" className="text-purple-600 hover:underline text-sm font-medium">
+              Browse subjects
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="text-gray-700 mb-2 font-medium">Sample quizzes only</p>
+            <p className="text-sm text-gray-500 mb-3">
+              You are not enrolled in a batch yet. Try sample quizzes, or complete your profile and request access to a course.
+            </p>
+            <Link href="/dashboard/quizzes" className="text-purple-600 hover:underline text-sm font-medium">
+              Go to sample quizzes
+            </Link>
+          </>
+        )}
       </div>
     );
   }
 
-  // Check if user has access
+  // Check if user has access (registered + batch match only)
   const hasAccess = (subject: any) => {
-    const userBatches = (user as any)?.batches || [];
-    if (!subject.batches || subject.batches.length === 0) return true;
+    if (!isRegistered) return false;
+    if (!Array.isArray(subject.batches) || subject.batches.length === 0) return false;
     return userBatches.some((b: string) => subject.batches?.includes(b));
   };
 
@@ -285,7 +294,7 @@ function SubjectSuggestions({ user }: { user: any }) {
                   )}
                   {subject.category && (
                     <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs font-semibold">
-                      {subject.category}
+                      {String(subject.category).replace(/LANGAUGES/gi, 'LANGUAGES')}
                     </span>
                   )}
                 </div>
@@ -575,11 +584,12 @@ export default function DashboardPage() {
                   className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors backdrop-blur-sm relative z-20"
                   onClick={() => setProfileOpen((prev) => !prev)}
                 >
-                  <div className="w-8 h-8 bg-white/30 rounded-full flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                  <ProfileAvatar3D
+                    src={user?.profilePicture}
+                    name={user?.name || user?.email || 'User'}
+                    size="sm"
+                    className="ring-2 ring-white/40"
+                  />
                   <span className="text-white font-medium">{user?.name || user?.email?.split('@')[0] || 'User'}</span>
                   <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -608,16 +618,19 @@ export default function DashboardPage() {
       {/* Main Content */}
       <div className="container mx-auto px-4 my-4">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {/* Sidebar */}
-          <div className="lg:col-span-1 animate-fade-in">
-            <div className="bg-white rounded-xl shadow-lg p-6 mb-4 sticky top-4 border border-gray-100">
+          {/* Sidebar — not sticky, so it does not overlap main content while scrolling */}
+          <div className="lg:col-span-1 animate-fade-in space-y-4 min-w-0">
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
               <div className="text-center mb-5">
-                <div className="w-20 h-20 bg-gradient-to-r from-[#6f42c1] to-[#e83e8c] rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
-                  <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                  </svg>
+                <div className="mx-auto mb-3 flex justify-center">
+                  <ProfileAvatar3D
+                    src={user?.profilePicture}
+                    name={user?.name || user?.email || 'User'}
+                    size="xl"
+                    className="shadow-md ring-4 ring-purple-100"
+                  />
                 </div>
-                <h5 className="font-bold text-lg text-gray-900 mb-1">{user?.name || 'User'}</h5>
+                <h5 className="font-bold text-lg text-gray-900 mb-1 truncate">{user?.name || 'User'}</h5>
                 <p className="text-gray-600 text-sm mb-2 font-medium">Student</p>
                 <span className="bg-gradient-to-r from-[#ffd700] to-[#ffed4e] text-[#8a6d00] px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 shadow-sm">
                   <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -629,24 +642,20 @@ export default function DashboardPage() {
 
               <div className="mb-5">
                 <h6 className="font-bold mb-4 text-gray-900 text-sm uppercase tracking-wide">Quiz Statistics</h6>
-                <div className="mb-4">
-                  <div className="flex justify-between mb-2">
+                <div className="space-y-3">
+                  <div className="flex justify-between gap-2">
                     <span className="text-sm font-medium text-gray-700">Total Attempts</span>
                     <span className="text-sm font-bold text-gray-900">
                       {loading ? '...' : stats ? stats.overview.totalAttempts : 0}
                     </span>
                   </div>
-                </div>
-                <div className="mb-4">
-                  <div className="flex justify-between mb-2">
+                  <div className="flex justify-between gap-2">
                     <span className="text-sm font-medium text-gray-700">Quizzes Attempted</span>
                     <span className="text-sm font-bold text-gray-900">
                       {loading ? '...' : stats ? stats.overview.totalQuizzesAttempted : 0}
                     </span>
                   </div>
-                </div>
-                <div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span className="text-sm font-medium text-gray-700">Available Quizzes</span>
                     <span className="text-sm font-bold text-gray-900">
                       {loading ? '...' : stats ? stats.overview.availableQuizzes : 0}
@@ -667,28 +676,26 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-md p-5 mb-4">
+            <div className="bg-white rounded-xl shadow-md p-5">
               <h6 className="font-bold mb-3">Quick Actions</h6>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { icon: 'robot', label: 'AI Mentor' },
-                  { icon: 'brain', label: 'Adaptive Test' },
-                  { icon: 'bolt', label: 'Quick Quiz' },
-                  { icon: 'chart', label: 'Progress' },
+                  { icon: 'robot', label: 'AI Mentor', link: '/dashboard' },
+                  { icon: 'brain', label: 'Adaptive Test', link: '/dashboard/quizzes' },
+                  { icon: 'bolt', label: 'Quick Quiz', link: '/dashboard/quizzes' },
+                  { icon: 'chart', label: 'Progress', link: '/dashboard/reports' },
                   { icon: 'report', label: 'Reports', link: '/dashboard/reports' },
                 ].map((action, idx) => {
                   const dc = ['animate-delay-1', 'animate-delay-2', 'animate-delay-3', 'animate-delay-4', 'animate-delay-5'][idx % 5];
                   return (
                   <button
                     key={action.label}
+                    type="button"
                     onClick={() => action.link && router.push(action.link)}
-                    className={`bg-white border border-gray-200 rounded-lg p-3 text-center hover:bg-purple-600 hover:text-white hover:border-purple-600 transition-all duration-200 animate-fade-in ${dc}`}
+                    className={`bg-white border border-gray-200 rounded-lg p-3 text-center hover:bg-purple-600 hover:text-white hover:border-purple-600 transition-all duration-200 animate-fade-in ${dc} ${idx === 4 ? 'col-span-2' : ''}`}
                   >
                     <svg className="w-6 h-6 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      {action.icon === 'robot' && (
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                      )}
-                      {action.icon === 'brain' && (
+                      {(action.icon === 'robot' || action.icon === 'brain') && (
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                       )}
                       {action.icon === 'bolt' && (
@@ -696,6 +703,9 @@ export default function DashboardPage() {
                       )}
                       {action.icon === 'chart' && (
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      )}
+                      {action.icon === 'report' && (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       )}
                     </svg>
                     <div className="text-xs font-medium">{action.label}</div>
@@ -830,20 +840,20 @@ export default function DashboardPage() {
             {/* Best AI Recommended Courses - Based on User Preferences */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div className="md:col-span-2">
-                <div className="flex justify-between items-center mb-4">
-                  <div>
+                <div className="flex justify-between items-center mb-4 gap-3">
+                  <div className="min-w-0">
                     <h4 className="text-xl font-bold text-gray-900">
-                      {((user as any)?.profile?.selectedCourses?.length > 0) 
-                        ? 'Recommended Courses Based on Your Preferences' 
-                        : 'Best AI Recommended Courses for You'}
+                      {((user as any)?.batches?.length > 0)
+                        ? 'Your Registered Courses'
+                        : 'Courses & Sample Access'}
                     </h4>
-                    {((user as any)?.profile?.selectedCourses?.length > 0) && (
-                      <p className="text-sm text-gray-600 mt-1">
-                        Showing subjects matching your selected courses
-                      </p>
-                    )}
+                    <p className="text-sm text-gray-600 mt-1">
+                      {((user as any)?.batches?.length > 0)
+                        ? 'Subjects assigned to your batch. Complete your profile to unlock quizzes (sample quizzes stay open).'
+                        : 'You are not in a batch yet — take sample quizzes, or request access to a course after completing your profile.'}
+                    </p>
                   </div>
-                  <Link href="/dashboard/subjects" className="text-sm text-purple-600 hover:underline font-semibold">
+                  <Link href="/dashboard/subjects" className="shrink-0 text-sm text-purple-600 hover:underline font-semibold">
                     View All
                   </Link>
                 </div>
@@ -939,10 +949,10 @@ export default function DashboardPage() {
 
 
             {/* Adaptive Learning Path & Performance */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div className="bg-white rounded-xl shadow-md p-5">
-                <h5 className="font-bold mb-3 text-gray-900">Your Adaptive Learning Path</h5>
-                <p className="text-gray-600 text-sm mb-3">AI-generated personalized learning journey</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 min-w-0">
+              <div className="bg-white rounded-xl shadow-md p-5 min-w-0 overflow-hidden">
+                <h5 className="font-bold mb-1 text-gray-900">Your Adaptive Learning Path</h5>
+                <p className="text-gray-600 text-sm mb-3">Suggested next steps based on your recent quiz progress</p>
                 {[
                   { title: 'Quadratic Equations', desc: 'Master the fundamentals', time: '45 min', status: 'current' },
                   { title: 'Trigonometry Basics', desc: 'Build on previous concepts', time: '60 min', status: 'pending' },
@@ -951,13 +961,13 @@ export default function DashboardPage() {
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className={`flex items-center gap-3 p-3 mb-2 rounded-lg border-l-4 ${
+                    className={`flex items-center gap-3 p-3 mb-2 rounded-lg border-l-4 min-w-0 ${
                       item.status === 'current'
                         ? 'border-green-500 bg-green-50'
                         : item.status === 'completed'
                         ? 'border-purple-600 bg-purple-50'
                         : 'border-gray-300 bg-gray-50'
-                    } hover:shadow-md transition-shadow cursor-pointer`}
+                    } hover:shadow-md transition-shadow`}
                   >
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -984,16 +994,20 @@ export default function DashboardPage() {
                         </svg>
                       )}
                     </div>
-                    <div className="flex-1">
-                      <h6 className="font-semibold text-sm text-gray-900">{item.title}</h6>
-                      <small className="text-gray-600 text-xs">{item.desc}</small>
+                    <div className="flex-1 min-w-0">
+                      <h6 className="font-semibold text-sm text-gray-900 truncate">{item.title}</h6>
+                      <small className="text-gray-600 text-xs block truncate">{item.desc}</small>
                     </div>
-                    <div className="text-right">
-                      <small className="text-gray-600 text-xs font-medium">{item.time}</small>
+                    <div className="text-right flex-shrink-0">
+                      <small className="text-gray-600 text-xs font-medium whitespace-nowrap">{item.time}</small>
                     </div>
                   </div>
                 ))}
-                <button className="w-full mt-3 bg-gradient-to-r from-[#0dcaf0] to-[#6f42c1] text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition-shadow">
+                <button
+                  type="button"
+                  onClick={() => router.push('/dashboard/quizzes')}
+                  className="w-full mt-3 bg-gradient-to-r from-[#0dcaf0] to-[#6f42c1] text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition-shadow"
+                >
                   Continue Learning Path
                 </button>
               </div>

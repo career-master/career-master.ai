@@ -86,10 +86,15 @@ export default function Class310Page() {
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-8 leading-relaxed">
-                Comprehensive test preparation covering <span className="font-semibold text-pink-600 dark:text-pink-400">Academic</span>, 
-                <span className="font-semibold text-amber-600 dark:text-amber-400"> Olympiad</span>, and 
+              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-4 leading-relaxed">
+                Comprehensive test preparation covering <span className="font-semibold text-pink-600 dark:text-pink-400">Academic</span>,
+                <span className="font-semibold text-amber-600 dark:text-amber-400"> Olympiad</span>, and
                 <span className="font-semibold text-cyan-600 dark:text-cyan-400"> Entrance Exams</span> of various boards related to Class 3-10
+              </p>
+              <p className="text-base text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-8 text-justify leading-relaxed">
+                Build strong foundations with chapter-wise quizzes, board-aligned practice, and early Olympiad exposure.
+                Parents and teachers can track progress while students move class by class from 3 through 10 with CBSE,
+                ICSE, and State Board style questions designed for school success and competitive readiness.
               </p>
 
               {/* Boards */}

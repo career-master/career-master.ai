@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { apiService } from '@/lib/api';
 import { toast } from 'react-hot-toast';
 import { FALLBACK_DOMAINS } from '@/lib/constants';
+import { sanitizeCatalogLabels, ensureBtechDomain, displayCatalogLabel } from '@/lib/catalogLabels';
 import { useProfileSettings } from '@/contexts/ProfileSettingsContext';
 import { getProfileCompletion } from '@/lib/profileCompletion';
 import SubjectRequestModal from '@/components/SubjectRequestModal';
@@ -58,12 +59,12 @@ export default function SubjectsPage() {
       const res = await apiService.getDomains({ active: true });
       if (res.success && Array.isArray(res.data)) {
         const names = (res.data as { name: string }[]).map((d) => d.name);
-        setDomainNames(names.length > 0 ? names : FALLBACK_DOMAINS);
+        setDomainNames(ensureBtechDomain(sanitizeCatalogLabels(names.length > 0 ? names : FALLBACK_DOMAINS)));
       } else {
-        setDomainNames(FALLBACK_DOMAINS);
+        setDomainNames(ensureBtechDomain(sanitizeCatalogLabels(FALLBACK_DOMAINS)));
       }
     } catch {
-      setDomainNames(FALLBACK_DOMAINS);
+      setDomainNames(ensureBtechDomain(sanitizeCatalogLabels(FALLBACK_DOMAINS)));
     }
   }, []);
 
@@ -93,8 +94,9 @@ export default function SubjectsPage() {
       return;
     }
     apiService.getCategories({ domain: filterDomain, active: true }).then((r) => {
-      if (r.success && Array.isArray(r.data)) setCategoriesFromApi((r.data as { name: string }[]).map((c) => c.name));
-      else setCategoriesFromApi([]);
+      if (r.success && Array.isArray(r.data)) {
+        setCategoriesFromApi(sanitizeCatalogLabels((r.data as { name: string }[]).map((c) => c.name)));
+      } else setCategoriesFromApi([]);
     });
   }, [filterDomain]);
 
@@ -172,11 +174,14 @@ export default function SubjectsPage() {
     return matchesSearch && matchesDomain && matchesCategory && matchesLevel;
   });
 
-  // Check if user has access to a subject
+  // Check if user has access to a subject (batch enrollment only)
   const hasAccess = (subject: Subject) => {
-    // If subject has no batches, it's available to all
+    const userBatches = (user as any)?.batches || [];
+    if (!Array.isArray(userBatches) || userBatches.length === 0) {
+      return false;
+    }
     if (!subject.batches || subject.batches.length === 0) {
-      return true;
+      return false;
     }
     // Check if user is in one of the subject's batches
     return userBatches.some((b: string) => subject.batches?.includes(b));
@@ -217,9 +222,9 @@ export default function SubjectsPage() {
     const ordered = categoriesFromApi.filter((c): c is string => typeof c === 'string');
     const fromSubjects = Array.from(new Set(subjects.map((s) => s.category).filter(Boolean))) as string[];
     fromSubjects.forEach((c) => {
-      if (!ordered.includes(c)) ordered.push(c);
+      if (!ordered.some((x) => x.toUpperCase() === c.toUpperCase())) ordered.push(c);
     });
-    return ordered;
+    return sanitizeCatalogLabels(ordered);
   }, [subjects, categoriesFromApi]);
   const levels = ['basic', 'hard'];
 
@@ -274,7 +279,7 @@ export default function SubjectsPage() {
               >
                 <option value="">All Domains</option>
                 {domainNames.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>{displayCatalogLabel(d)}</option>
                 ))}
               </select>
 
@@ -287,7 +292,7 @@ export default function SubjectsPage() {
                 <option value="">All Categories</option>
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat}
+                    {displayCatalogLabel(cat)}
                   </option>
                 ))}
               </select>

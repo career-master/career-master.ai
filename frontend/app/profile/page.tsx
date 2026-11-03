@@ -189,8 +189,15 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      setError('Please upload an image file (PNG, JPG, or GIF)');
+      toast.error('Please upload an image file');
+      return;
+    }
+
     if (file.size > 10 * 1024 * 1024) {
       setError('Image size must be less than 10MB');
+      toast.error('Image size must be less than 10MB');
       return;
     }
 
@@ -199,8 +206,14 @@ export default function ProfilePage() {
       setError('');
       const res = await apiService.uploadImage(file, 'career-master/profile-pictures');
       if (res.success && res.data?.url) {
-        setForm((prev) => ({ ...prev, profilePicture: res.data.url }));
-        toast.success('Profile picture uploaded');
+        const url = res.data.url as string;
+        setForm((prev) => ({ ...prev, profilePicture: url }));
+        const saveRes = await apiService.updateCurrentUser({ profilePicture: url });
+        if (!saveRes.success) {
+          throw new Error(saveRes.error?.message || saveRes.message || 'Failed to save profile picture');
+        }
+        await refreshUser();
+        toast.success('Profile picture updated');
       } else {
         throw new Error('Failed to upload image');
       }
@@ -209,6 +222,7 @@ export default function ProfilePage() {
       toast.error(err.message || 'Failed to upload profile picture');
     } finally {
       setUploadingPicture(false);
+      e.target.value = '';
     }
   };
 
@@ -954,8 +968,8 @@ export default function ProfilePage() {
 
             {activeTab === 'courses' && (
               <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Select Courses for Practice</h3>
-                <p className="text-sm text-gray-600">Select the courses you want to practice. Quizzes will be shown based on your selections.</p>
+                <h3 className="text-lg font-semibold text-gray-900">SELECT COURSES TO REGISTER</h3>
+                <p className="text-sm text-gray-600">Select the courses you want to register for. Quizzes and recommendations will follow your selections.</p>
                 
                 <div className="space-y-6 max-h-[600px] overflow-y-auto">
                   {Object.entries(courseCategories).map(([category, options]) => (

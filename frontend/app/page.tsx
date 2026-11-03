@@ -19,49 +19,49 @@ export default function Home() {
   const [onlineTrainings, setOnlineTrainings] = useState<any[]>([]);
   const [latestExamsData, setLatestExamsData] = useState<any[]>([]);
 
-  // Slider images with background images
+  // Hero carousel — education / career / exams imagery
   const sliderImages = [
-    { 
-      src: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1920&h=600&fit=crop', 
-      alt: 'AI-Powered Learning',
+    {
+      src: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1920&h=800&fit=crop',
+      alt: 'Students learning together',
       title: 'Master Your Future with AI',
-      subtitle: 'Personalized learning paths tailored to your goals'
+      subtitle: 'Personalized learning paths tailored to your goals',
     },
-    { 
-      src: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=1920&h=600&fit=crop', 
-      alt: 'Competitive Exam Success',
+    {
+      src: 'https://images.unsplash.com/photo-1456513080880-7d36c172a4e2?w=1920&h=800&fit=crop',
+      alt: 'Competitive exam preparation',
       title: 'Crack Any Competitive Exam',
-      subtitle: 'GATE • CAT • UPSC • JEE • NEET • SSC & More'
+      subtitle: 'GATE • CAT • UPSC • JEE • NEET • SSC & More',
     },
-    { 
-      src: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1920&h=600&fit=crop', 
-      alt: 'Collaborative Learning',
+    {
+      src: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1920&h=800&fit=crop',
+      alt: 'Campus and career growth',
       title: 'Learn Together, Grow Together',
-      subtitle: 'Join thousands of students on their learning journey'
+      subtitle: 'Join thousands of students on their learning journey',
     },
-    { 
-      src: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1920&h=600&fit=crop', 
-      alt: 'Career Success',
+    {
+      src: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1920&h=800&fit=crop',
+      alt: 'Online skill learning',
       title: 'Accelerate Your Career',
-      subtitle: 'From academics to industry-ready skills'
+      subtitle: 'From academics to industry-ready skills',
     },
-    { 
-      src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1920&h=600&fit=crop', 
-      alt: 'Smart Analytics',
+    {
+      src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1920&h=800&fit=crop',
+      alt: 'Analytics dashboard',
       title: 'Track Your Progress',
-      subtitle: 'Real-time analytics & performance dashboards'
+      subtitle: 'Real-time analytics & performance dashboards',
     },
-    { 
-      src: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1920&h=600&fit=crop', 
-      alt: 'Focused Learning',
+    {
+      src: 'https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?w=1920&h=800&fit=crop',
+      alt: 'Focused study',
       title: 'Stay Focused, Stay Ahead',
-      subtitle: 'Dedicated practice for competitive excellence'
+      subtitle: 'Dedicated practice for competitive excellence',
     },
-    { 
-      src: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1920&h=600&fit=crop', 
-      alt: 'Modern Education',
+    {
+      src: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1920&h=800&fit=crop',
+      alt: 'Graduation and certificates',
       title: 'Earn Certificates',
-      subtitle: 'Showcase your expertise with Silver, Gold & Platinum badges'
+      subtitle: 'Showcase your expertise with verifiable digital certificates',
     },
   ];
 
@@ -75,7 +75,7 @@ export default function Home() {
 
   // Counter animation
   useEffect(() => {
-    const targets = { students: 1000, quizzes: 5000, domains: 15, courses: 1500 };
+    const targets = { students: 1000, quizzes: 5000, domains: 15, courses: 300 };
     const duration = 2000;
     const steps = 60;
     const increment = duration / steps;
@@ -122,16 +122,26 @@ export default function Home() {
     loadAnnouncements();
   }, []);
 
-  // Latest competitive exams (scrolling)
+  // Latest competitive exams / govt. jobs ticker
   const latestExams = [
-    'UPSC Civil Services',
-    'SSC CGL',
-    'JEE Main',
-    'NEET',
-    'GATE',
-    'CAT',
-    'Banking PO',
-    'Railway NTPC',
+    'UPSC Civil Services 2026 — Prelims notification window open',
+    'SSC CGL Tier-I — Practice full-length mocks now',
+    'JEE Main Session — Physics & Maths topic drills live',
+    'NEET UG — Biology NCERT-aligned quizzes updated',
+    'GATE CS/IT — Previous-year pattern tests added',
+    'CAT Quant & LRDI — Weekly sectional tests',
+    'IBPS / SBI PO — Banking aptitude packs refreshed',
+    'Railway NTPC & Group D — Reasoning sprint series',
+    'State PSC & Group-II — Current affairs weekly quiz',
+    'Govt. Jobs: Apply early — keep profile ≥70% complete',
+  ];
+
+  const fallbackExamCards = [
+    { title: 'UPSC CSE Prelims', description: 'GS + CSAT practice sets with analytics', dateText: 'Upcoming cycle', status: 'Open' },
+    { title: 'SSC CGL / CHSL', description: 'Quant, English, Reasoning & GA mocks', dateText: 'Ongoing', status: 'Practice' },
+    { title: 'JEE Main / Advanced', description: 'PCM chapter tests & full mocks', dateText: 'Session-wise', status: 'Live' },
+    { title: 'Banking & Insurance', description: 'IBPS / SBI PO & Clerk prep packs', dateText: 'Year-round', status: 'Updated' },
+    { title: 'State PSC / Group Services', description: 'State-level GK & aptitude drills', dateText: 'Rolling', status: 'New' },
   ];
 
   // New features (scrolling)
@@ -223,7 +233,7 @@ export default function Home() {
             {/* Vision */}
             <div id="vision" className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-lg hover:scale-105 transition-transform cursor-pointer">
               <h3 className="text-2xl font-bold mb-4 text-blue-600 dark:text-orange-400">Vision</h3>
-              <p className="text-gray-700 dark:text-gray-300">
+              <p className="text-gray-700 dark:text-gray-300 text-justify leading-relaxed">
                 To become a global AI-powered learning ecosystem that empowers learners of all ages to achieve academic excellence, career success, and lifelong growth.
               </p>
             </div>
@@ -231,18 +241,22 @@ export default function Home() {
             {/* Mission */}
             <div id="mission" className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-lg hover:scale-105 transition-transform cursor-pointer">
               <h3 className="text-2xl font-bold mb-4 text-blue-600 dark:text-orange-400">Mission</h3>
-              <p className="text-gray-700 dark:text-gray-300">
-                To provide accessible, high-quality educational resources and assessments that help students achieve
-                their academic and career goals.
-              </p>
+              <ul className="text-gray-700 dark:text-gray-300 text-justify leading-relaxed space-y-2 text-sm list-disc pl-5">
+                <li>Deliver personalized AI learning paths for every student.</li>
+                <li>Provide high-quality quizzes from Class 3 to PhD and competitive exams.</li>
+                <li>Give transparent analytics so learners improve every week.</li>
+                <li>Issue verifiable certificates that showcase real achievement.</li>
+                <li>Partner with institutions to assign the right courses to every batch.</li>
+                <li>Make government and entrance exam practice affordable and accessible.</li>
+              </ul>
             </div>
 
             {/* Why We? */}
             <div id="why-we" className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-lg hover:scale-105 transition-transform cursor-pointer">
               <h3 className="text-2xl font-bold mb-4 text-blue-600 dark:text-orange-400">Why We?</h3>
-              <p className="text-gray-700 dark:text-gray-300">
+              <p className="text-gray-700 dark:text-gray-300 text-justify leading-relaxed">
                 We combine cutting-edge technology with expert-curated content to deliver personalized learning
-                experiences that drive real results.
+                experiences that drive real results — adaptive tests, mentor insights, and progress you can trust.
               </p>
             </div>
           </div>
@@ -463,26 +477,13 @@ export default function Home() {
                 ></div>
 
                 <div className="p-6">
-                  {/* Profile Image */}
+                  {/* Profile Image — plain photo */}
                   <div className="flex justify-center mb-4">
-                    <div
-                      className={`relative w-24 h-24 rounded-full overflow-hidden ring-4 shadow-lg ${
-                        performer.rank === 1
-                          ? 'ring-yellow-400'
-                          : performer.rank === 2
-                          ? 'ring-gray-400'
-                          : 'ring-amber-600'
-                      }`}
-                    >
-                      <img
-                        src={performer.image}
-                        alt={performer.name}
-                        className="w-full h-full object-cover"
-                      />
-                      {performer.rank === 1 && (
-                        <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-2xl">👑</div>
-                      )}
-                    </div>
+                    <img
+                      src={performer.image}
+                      alt={performer.name}
+                      className="w-28 h-28 rounded-lg object-cover border border-gray-200 shadow-sm"
+                    />
                   </div>
 
                   {/* Name */}
@@ -695,29 +696,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 9. Clients Section */}
-      <section id="clients" className="py-20 bg-white dark:bg-gray-900 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4 text-orange-600 dark:text-orange-400">Our Clients</h2>
-            <div className="w-24 h-1 bg-orange-500 mx-auto"></div>
-          </div>
-        </div>
-
-        <div className="flex animate-scroll-slow">
-          <div className="flex space-x-8 px-4">
-            {[1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6].map((client, index) => (
-              <div
-                key={index}
-                className="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg shadow-md flex items-center justify-center h-24 min-w-[200px]"
-              >
-                <div className="text-2xl font-bold text-gray-400">Client {client}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 10. Site Tour Video */}
       <section id="site-tour" className="py-20 bg-gray-50 dark:bg-gray-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -899,8 +877,7 @@ export default function Home() {
               </div>
               <div className="h-64 overflow-hidden">
                 <div className="animate-scroll-vertical">
-                  {latestExamsData.length > 0 ? (
-                    latestExamsData.map((exam, idx) => (
+                  {(latestExamsData.length > 0 ? latestExamsData : fallbackExamCards).map((exam, idx) => (
                       <div
                         key={idx}
                         className="p-4 border-b border-blue-200 dark:border-gray-600 hover:bg-blue-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
@@ -917,12 +894,7 @@ export default function Home() {
                           </span>
                         )}
                       </div>
-                    ))
-                  ) : (
-                    <div className="p-4 text-sm text-gray-600 dark:text-gray-300">
-                      No exam announcements available right now.
-                    </div>
-                  )}
+                    ))}
                 </div>
               </div>
             </div>

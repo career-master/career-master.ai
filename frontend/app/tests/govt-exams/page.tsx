@@ -108,13 +108,18 @@ export default function GovtExamsPage() {
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-8 leading-relaxed">
-                Comprehensive preparation for <span className="font-semibold text-slate-700 dark:text-slate-300">UPSC</span>, 
+              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-4 leading-relaxed">
+                Comprehensive preparation for <span className="font-semibold text-slate-700 dark:text-slate-300">UPSC</span>,
                 <span className="font-semibold text-blue-600 dark:text-blue-400"> SSC</span>,
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400"> Banking</span>, 
-                <span className="font-semibold text-red-600 dark:text-red-400"> Railways</span>, 
-                <span className="font-semibold text-purple-600 dark:text-purple-400"> State PSC</span>, and 
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400"> Banking</span>,
+                <span className="font-semibold text-red-600 dark:text-red-400"> Railways</span>,
+                <span className="font-semibold text-purple-600 dark:text-purple-400"> State PSC</span>, and
                 <span className="font-semibold text-amber-600 dark:text-amber-400"> Defence</span> examinations
+              </p>
+              <p className="text-base text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-8 text-justify leading-relaxed">
+                Practice Quant, Reasoning, English, GA, and Current Affairs with full-length mocks that mirror real
+                paper patterns. Track accuracy, speed, and section-wise weakness so you stay exam-ready for central
+                and state government job notifications throughout the year.
               </p>
 
               {/* Exam Boards */}

@@ -200,8 +200,15 @@ export default function DashboardProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      setError('Please upload an image file (PNG, JPG, or GIF)');
+      toast.error('Please upload an image file');
+      return;
+    }
+
     if (file.size > 10 * 1024 * 1024) {
       setError('Image size must be less than 10MB');
+      toast.error('Image size must be less than 10MB');
       return;
     }
 
@@ -210,8 +217,15 @@ export default function DashboardProfilePage() {
       setError('');
       const res = await apiService.uploadImage(file, 'career-master/profile-pictures');
       if (res.success && res.data?.url) {
-        setForm((prev) => ({ ...prev, profilePicture: res.data.url }));
-        toast.success('Profile picture uploaded');
+        const url = res.data.url as string;
+        setForm((prev) => ({ ...prev, profilePicture: url }));
+        // Persist immediately so dashboard / sidebar avatar updates without waiting for Save
+        const saveRes = await apiService.updateCurrentUser({ profilePicture: url });
+        if (!saveRes.success) {
+          throw new Error(saveRes.error?.message || saveRes.message || 'Failed to save profile picture');
+        }
+        await refreshUser();
+        toast.success('Profile picture updated');
       } else {
         throw new Error('Failed to upload image');
       }
@@ -220,7 +234,73 @@ export default function DashboardProfilePage() {
       toast.error(err.message || 'Failed to upload profile picture');
     } finally {
       setUploadingPicture(false);
+      e.target.value = '';
     }
+  };
+
+  const validateProfileForm = (): string | null => {
+    const required: Array<[string, string]> = [
+      [form.firstName, 'First name'],
+      [form.lastName, 'Last name'],
+      [form.dateOfBirth, 'Date of birth'],
+      [form.gender, 'Gender'],
+      [form.guardianName, 'Guardian name'],
+      [form.guardianRelation, 'Guardian relation'],
+      [form.phone, 'Mobile number'],
+      [form.presentCity, 'Present city'],
+      [form.presentState, 'Present state'],
+      [form.presentPinCode, 'Present PIN code'],
+      [form.presentCountry, 'Present country'],
+      [form.currentQualification, 'Current qualification'],
+      [form.institutionName, 'Institution name'],
+    ];
+    for (const [value, label] of required) {
+      if (!String(value || '').trim()) return `${label} is required`;
+    }
+
+    const phoneOk = /^[0-9+\-\s()]{8,20}$/;
+    if (!phoneOk.test(form.phone.trim())) {
+      return 'Enter a valid mobile number (8–20 digits; +, -, spaces, parentheses allowed)';
+    }
+    if (form.alternateMobile.trim() && !phoneOk.test(form.alternateMobile.trim())) {
+      return 'Enter a valid alternate mobile number';
+    }
+    if (form.whatsappNumber.trim() && !phoneOk.test(form.whatsappNumber.trim())) {
+      return 'Enter a valid WhatsApp number';
+    }
+
+    const pinOk = /^[0-9A-Za-z\-\s]{3,10}$/;
+    if (!pinOk.test(form.presentPinCode.trim())) {
+      return 'Enter a valid present PIN / postal code';
+    }
+    if (form.permanentPinCode.trim() && !pinOk.test(form.permanentPinCode.trim())) {
+      return 'Enter a valid permanent PIN / postal code';
+    }
+
+    const dob = new Date(form.dateOfBirth);
+    if (Number.isNaN(dob.getTime())) return 'Enter a valid date of birth';
+    if (dob > new Date()) return 'Date of birth cannot be in the future';
+    const ageYears = (Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+    if (ageYears < 10 || ageYears > 100) return 'Date of birth looks invalid (expected age 10–100)';
+
+    if (form.yearOfStudy) {
+      const y = parseInt(form.yearOfStudy, 10);
+      if (!Number.isFinite(y) || y < 1 || y > 10) return 'Year of study must be between 1 and 10';
+    }
+    if (form.expectedPassingYear) {
+      const y = parseInt(form.expectedPassingYear, 10);
+      if (!Number.isFinite(y) || y < 1900 || y > 2100) return 'Expected passing year looks invalid';
+    }
+    if (form.percentage) {
+      const p = parseFloat(form.percentage);
+      if (!Number.isFinite(p) || p < 0 || p > 100) return 'Percentage must be between 0 and 100';
+    }
+    if (form.cgpa) {
+      const c = parseFloat(form.cgpa);
+      if (!Number.isFinite(c) || c < 0 || c > 10) return 'CGPA must be between 0 and 10';
+    }
+
+    return null;
   };
 
   const handleSave = async () => {
@@ -228,6 +308,14 @@ export default function DashboardProfilePage() {
       setSaving(true);
       setError('');
       setSuccess('');
+
+      const validationError = validateProfileForm();
+      if (validationError) {
+        setError(validationError);
+        toast.error(validationError);
+        setSaving(false);
+        return;
+      }
       
       const payload: any = {
         name: form.firstName && form.lastName ? `${form.firstName} ${form.lastName}`.trim() : form.name || user?.name,
@@ -1016,8 +1104,8 @@ export default function DashboardProfilePage() {
             {activeTab === 'courses' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Select Courses for Practice</h3>
-                  <p className="text-sm text-gray-600 mb-4">Select the courses you want to practice. Quizzes will be shown based on your selections.</p>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">SELECT COURSES TO REGISTER</h3>
+                  <p className="text-sm text-gray-600 mb-4">Select the courses you want to register for. Quizzes and recommendations will follow your selections.</p>
                   
                   {/* Search Bar */}
             <div className="mb-4">

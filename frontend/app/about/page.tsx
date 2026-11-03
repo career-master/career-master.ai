@@ -1,7 +1,7 @@
 'use client';
 
 import Menubar from '@/components/Menubar';
-import Footer from '@/components/Footer';
+import SimpleFooter from '@/components/SimpleFooter';
 import ScrollToTop from '@/components/ScrollToTop';
 
 export default function AboutPage() {
@@ -26,7 +26,7 @@ export default function AboutPage() {
                 <span className="text-5xl mr-4">🎯</span>
                 <h2 className="text-4xl font-bold text-gray-900 dark:text-white">Our Vision</h2>
               </div>
-              <p className="text-xl text-gray-700 dark:text-gray-300 leading-relaxed">
+              <p className="text-xl text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
                 To become a global AI-powered learning ecosystem that empowers learners of all ages to achieve academic excellence, career success, and lifelong growth.
               </p>
             </div>
@@ -86,42 +86,24 @@ export default function AboutPage() {
                 <h2 className="text-4xl font-bold text-gray-900 dark:text-white">Our Mission</h2>
               </div>
               <ul className="space-y-4">
-                <li className="flex items-start">
-                  <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">✓</span>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    To deliver AI-driven personalized learning paths that adapt to every learner&apos;s strengths, weaknesses, and goals.
-                  </p>
-                </li>
-                <li className="flex items-start">
-                  <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">✓</span>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    To provide smart quizzes, progress analytics, and performance dashboards that help learners track, analyze, and improve continuously.
-                  </p>
-                </li>
-                <li className="flex items-start">
-                  <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">✓</span>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    To make learning engaging through gamification, including badges, levels, streaks, and leaderboards.
-                  </p>
-                </li>
-                <li className="flex items-start">
-                  <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">✓</span>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    To support learners from Class 3 to PhD and professionals, across academics, competitive exams, and skill development.
-                  </p>
-                </li>
-                <li className="flex items-start">
-                  <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">✓</span>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    To enable educators and institutions with actionable insights to improve teaching effectiveness and learner outcomes.
-                  </p>
-                </li>
-                <li className="flex items-start">
-                  <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">✓</span>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    To foster a culture of continuous improvement, curiosity, and confidence through technology-powered education.
-                  </p>
-                </li>
+                {[
+                  "To deliver AI-driven personalized learning paths that adapt to every learner's strengths, weaknesses, and goals.",
+                  'To provide smart quizzes, progress analytics, and performance dashboards that help learners track, analyze, and improve continuously.',
+                  'To make learning engaging through gamification, including badges, levels, streaks, and leaderboards.',
+                  'To support learners from Class 3 to PhD and professionals, across academics, competitive exams, and skill development.',
+                  'To enable educators and institutions with actionable insights to improve teaching effectiveness and learner outcomes.',
+                  'To foster a culture of continuous improvement, curiosity, and confidence through technology-powered education.',
+                  'To expand affordable access to high-quality practice tests for government and entrance exams across India.',
+                  'To issue verifiable digital certificates that showcase real achievement to employers and institutions.',
+                  'To partner with schools and colleges so every batch gets the right courses, mentors, and progress visibility.',
+                ].map((text) => (
+                  <li key={text} className="flex items-start">
+                    <span className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 mt-0.5 text-sm">
+                      ✓
+                    </span>
+                    <p className="text-gray-700 dark:text-gray-300 text-justify">{text}</p>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -141,21 +123,21 @@ export default function AboutPage() {
             <div className="bg-white dark:bg-gray-700 p-8 rounded-xl shadow-lg text-center hover:scale-105 transition-transform">
               <div className="text-5xl mb-4">🤖</div>
               <h3 className="text-xl font-bold mb-3 text-gray-900 dark:text-white">AI-Powered Learning</h3>
-              <p className="text-gray-600 dark:text-gray-300">
+              <p className="text-gray-600 dark:text-gray-300 text-justify">
                 Our intelligent system adapts to your learning style and recommends personalized content.
               </p>
             </div>
             <div className="bg-white dark:bg-gray-700 p-8 rounded-xl shadow-lg text-center hover:scale-105 transition-transform">
               <div className="text-5xl mb-4">📚</div>
               <h3 className="text-xl font-bold mb-3 text-gray-900 dark:text-white">Expert Content</h3>
-              <p className="text-gray-600 dark:text-gray-300">
+              <p className="text-gray-600 dark:text-gray-300 text-justify">
                 All our quizzes and materials are created and reviewed by industry experts and educators.
               </p>
             </div>
             <div className="bg-white dark:bg-gray-700 p-8 rounded-xl shadow-lg text-center hover:scale-105 transition-transform">
               <div className="text-5xl mb-4">📈</div>
               <h3 className="text-xl font-bold mb-3 text-gray-900 dark:text-white">Real-time Analytics</h3>
-              <p className="text-gray-600 dark:text-gray-300">
+              <p className="text-gray-600 dark:text-gray-300 text-justify">
                 Track your progress with detailed insights and identify areas for improvement.
               </p>
             </div>
@@ -182,7 +164,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Footer />
+      <SimpleFooter />
       <ScrollToTop />
     </div>
   );

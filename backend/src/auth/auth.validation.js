@@ -188,8 +188,20 @@ const updateCurrentUserSchema = z.object({
         guardianRelation: z.enum(['father', 'mother', 'guardian']).optional(),
         
         // Contact Details
-        alternateMobile: z.string().max(20).trim().optional(),
-        whatsappNumber: z.string().max(20).trim().optional(),
+        alternateMobile: z
+          .string()
+          .max(20)
+          .trim()
+          .regex(/^[0-9+\-\s()]*$/, 'Alternate mobile can contain digits, spaces, +, -, and parentheses')
+          .optional()
+          .or(z.literal('')),
+        whatsappNumber: z
+          .string()
+          .max(20)
+          .trim()
+          .regex(/^[0-9+\-\s()]*$/, 'WhatsApp number can contain digits, spaces, +, -, and parentheses')
+          .optional()
+          .or(z.literal('')),
         whatsappSameAsMobile: z.boolean().optional(),
         
         // Address Details
@@ -200,7 +212,13 @@ const updateCurrentUserSchema = z.object({
           city: z.string().max(100).trim().optional(),
           district: z.string().max(100).trim().optional(),
           state: z.string().max(100).trim().optional(),
-          pinCode: z.string().max(10).trim().optional(),
+          pinCode: z
+            .string()
+            .max(10)
+            .trim()
+            .regex(/^[0-9A-Za-z\-\s]*$/, 'Invalid PIN / postal code')
+            .optional()
+            .or(z.literal('')),
           country: z.string().max(100).trim().optional(),
         }).optional(),
         
@@ -211,7 +229,13 @@ const updateCurrentUserSchema = z.object({
           city: z.string().max(100).trim().optional(),
           district: z.string().max(100).trim().optional(),
           state: z.string().max(100).trim().optional(),
-          pinCode: z.string().max(10).trim().optional(),
+          pinCode: z
+            .string()
+            .max(10)
+            .trim()
+            .regex(/^[0-9A-Za-z\-\s]*$/, 'Invalid PIN / postal code')
+            .optional()
+            .or(z.literal('')),
           country: z.string().max(100).trim().optional(),
         }).optional(),
         sameAsPresentAddress: z.boolean().optional(),

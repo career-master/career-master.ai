@@ -115,48 +115,38 @@ class SubjectService {
     );
 
     // Build filter conditions
+    // Registered student (has batches) → only subjects assigned to those batches.
+    // Non-registered student (no batches) → no open subject catalog (sample quizzes only elsewhere).
+    // Admins still see everything.
     const filterConditions = [];
 
-    // If not admin, filter by batches
     if (!isAdmin) {
       if (userBatches && userBatches.length > 0) {
-        filterConditions.push(
-          { batches: { $exists: false } }, // No batches field
-          { batches: { $size: 0 } }, // Empty batches array
-          { batches: { $in: userBatches } }, // User is in one of the batches
-          { requiresApproval: true } // Show approval-required subjects for requesting access
-        );
+        filterConditions.push({ batches: { $in: userBatches } });
+        // Still surface approval-required subjects so students can request access
+        filterConditions.push({ requiresApproval: true });
       } else {
-        filterConditions.push(
-          { batches: { $exists: false } },
-          { batches: { $size: 0 } },
-          { requiresApproval: true }
-        );
+        // Non-registered: only subjects that explicitly require approval (request flow), not the open catalog
+        filterConditions.push({ requiresApproval: true });
       }
     }
 
     // Filter by user's selected courses if they have selected any
-    // If user has selected courses, show subjects that match those courses OR have no course categories
     if (userSelectedCourses && userSelectedCourses.length > 0) {
       const courseFilter = {
         $or: [
-          { courseCategories: { $size: 0 } }, // Subjects with no course categories (available to all)
-          { courseCategories: { $in: userSelectedCourses } } // Subjects matching user's selected courses
+          { courseCategories: { $exists: false } },
+          { courseCategories: { $size: 0 } },
+          { courseCategories: { $in: userSelectedCourses } }
         ]
       };
-      
+
       if (filterConditions.length > 0) {
-        // Combine with batch filter
-        filter.$and = [
-          { $or: filterConditions },
-          courseFilter
-        ];
+        filter.$and = [{ $or: filterConditions }, courseFilter];
       } else {
-        // Only course filter
         Object.assign(filter, courseFilter);
       }
     } else if (filterConditions.length > 0) {
-      // Only batch filter, no course filter
       filter.$or = filterConditions;
     }
 

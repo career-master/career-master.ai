@@ -435,10 +435,9 @@ export default function SubjectLeaderboardView({
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <ProfileAvatar3D src={r.profilePicture} name={r.name} size="sm" />
+                          <ProfileAvatar3D src={undefined} name={r.name} size="sm" />
                           <div>
                             <div className="font-medium text-gray-900">{r.name}</div>
-                            {r.email ? <div className="text-xs text-gray-500">{r.email}</div> : null}
                           </div>
                         </div>
                       </td>

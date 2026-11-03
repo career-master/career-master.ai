@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiService } from '@/lib/api';
 import { FALLBACK_DOMAINS } from '@/lib/constants';
+import { sanitizeCatalogLabels, ensureBtechDomain, displayCatalogLabel } from '@/lib/catalogLabels';
 
 type Subject = {
   _id: string;
@@ -280,12 +281,12 @@ export default function DashboardQuizzesPage() {
       const res = await apiService.getDomains({ active: true });
       if (res.success && Array.isArray(res.data)) {
         const names = (res.data as { name: string }[]).map((d) => d.name);
-        setDomainNames(names.length > 0 ? names : FALLBACK_DOMAINS);
+        setDomainNames(ensureBtechDomain(sanitizeCatalogLabels(names.length > 0 ? names : FALLBACK_DOMAINS)));
       } else {
-        setDomainNames(FALLBACK_DOMAINS);
+        setDomainNames(ensureBtechDomain(sanitizeCatalogLabels(FALLBACK_DOMAINS)));
       }
     } catch {
-      setDomainNames(FALLBACK_DOMAINS);
+      setDomainNames(ensureBtechDomain(sanitizeCatalogLabels(FALLBACK_DOMAINS)));
     }
   }, []);
 
@@ -309,8 +310,9 @@ export default function DashboardQuizzesPage() {
       return;
     }
     apiService.getCategories({ domain: filterDomain, active: true }).then((r) => {
-      if (r.success && Array.isArray(r.data)) setCategoriesFromApi((r.data as { name: string }[]).map((c) => c.name));
-      else setCategoriesFromApi([]);
+      if (r.success && Array.isArray(r.data)) {
+        setCategoriesFromApi(sanitizeCatalogLabels((r.data as { name: string }[]).map((c) => c.name)));
+      } else setCategoriesFromApi([]);
     });
   }, [filterDomain]);
 
@@ -323,23 +325,30 @@ export default function DashboardQuizzesPage() {
     });
     const ordered = domainNames.slice();
     fromSubjects.forEach((d) => {
-      if (!ordered.includes(d)) ordered.push(d);
+      if (!ordered.some((x) => x.toUpperCase() === d.toUpperCase())) ordered.push(d);
     });
-    return ordered;
+    return ensureBtechDomain(sanitizeCatalogLabels(ordered));
   }, [domainNames, subjects]);
 
   // Preserve admin-defined category order (from API); append any from subjects not in API list
   const categoriesInDomain = useMemo(() => {
     if (!filterDomain) return [];
-    const ordered = categoriesFromApi.filter((c): c is string => typeof c === 'string').filter((c) => c !== 'Technology' && c !== 'Olympiad Exams');
+    const ordered = categoriesFromApi
+      .filter((c): c is string => typeof c === 'string')
+      .filter((c) => !/^technology$/i.test(c) && !/^olympiad exams$/i.test(c));
     const list = subjects.filter(
-      (s) => s.domain === filterDomain || (filterDomain === 'Technology' && s.category === 'Technology')
+      (s) =>
+        s.domain === filterDomain ||
+        s.domain?.toUpperCase() === filterDomain.toUpperCase() ||
+        (/^technology$/i.test(filterDomain) && s.category === 'Technology')
     );
     const fromSubjects = Array.from(new Set(list.map((s) => s.category).filter(Boolean))) as string[];
     fromSubjects.forEach((c) => {
-      if (c !== 'Technology' && c !== 'Olympiad Exams' && !ordered.includes(c)) ordered.push(c);
+      if (!/^technology$/i.test(c) && !/^olympiad exams$/i.test(c) && !ordered.some((x) => x.toUpperCase() === c.toUpperCase())) {
+        ordered.push(c);
+      }
     });
-    return ordered;
+    return sanitizeCatalogLabels(ordered);
   }, [subjects, filterDomain, categoriesFromApi]);
 
   // Filter subjects by domain, category, search; then group by category
@@ -639,11 +648,11 @@ export default function DashboardQuizzesPage() {
               >
                 <option value="">All domains</option>
                 {domainsForFilter.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>{displayCatalogLabel(d)}</option>
                 ))}
               </select>
             </div>
-            {filterDomain && filterDomain !== 'Olympiad Exams' && (
+            {filterDomain && !/^olympiad exams$/i.test(filterDomain) && (
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">Category</span>
                 <select
@@ -654,7 +663,7 @@ export default function DashboardQuizzesPage() {
                   <option value="">All categories</option>
                   {categoriesInDomain.length > 0 ? (
                     categoriesInDomain.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                      <option key={c} value={c}>{displayCatalogLabel(c)}</option>
                     ))
                   ) : (
                     <option value="" disabled>No categories yet</option>
@@ -951,7 +960,7 @@ export default function DashboardQuizzesPage() {
                 {filteredStandalone.length > 0 ? (
                   <div>
                     <div className="flex items-center gap-3 mb-4">
-                      <h2 className="text-2xl font-bold text-gray-900">Quick quizzes</h2>
+                      <h2 className="text-2xl font-bold text-gray-900">Sample quizzes</h2>
                       <span className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
                         {filteredStandalone.length} available
                       </span>
@@ -1104,7 +1113,7 @@ export default function DashboardQuizzesPage() {
                       </svg>
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">No quizzes here yet</h3>
-                    <p className="text-gray-600">This subject doesn’t have any quizzes yet. Try another subject or check Quick quizzes.</p>
+                    <p className="text-gray-600">This subject doesn’t have any quizzes yet. Try another subject or check Sample quizzes.</p>
                   </div>
                 ) : (
                   <div className="space-y-6">

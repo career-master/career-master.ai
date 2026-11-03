@@ -289,21 +289,6 @@ function QuizAttemptContent() {
   // Load quiz details (after user refreshed so profile % is correct)
   useEffect(() => {
     if (!quizId || !userRefreshed) return;
-    
-    // Check profile completion before loading quiz (can be turned off via config)
-    if (PROFILE_COMPLETION_ENFORCED && profileCompletion < PROFILE_MIN_COMPLETION_PERCENT) {
-      toast.error(
-        `Please complete your profile first. Your profile is ${profileCompletion}% complete. Minimum required: ${PROFILE_MIN_COMPLETION_PERCENT}%.`,
-        {
-          duration: 5000,
-          icon: '⚠️',
-        }
-      );
-      setTimeout(() => {
-        router.push('/dashboard/profile');
-      }, 2000);
-      return;
-    }
 
     const loadQuiz = async () => {
       try {
@@ -312,6 +297,25 @@ function QuizAttemptContent() {
         const res = await apiService.getQuizById(quizId);
         if (res.success && res.data) {
           const data: any = res.data;
+          const isSampleQuiz = Boolean(data.availableToEveryone);
+
+          // Profile gate applies to registered/course quizzes; sample quizzes stay open
+          if (
+            PROFILE_COMPLETION_ENFORCED &&
+            !isSampleQuiz &&
+            profileCompletion < PROFILE_MIN_COMPLETION_PERCENT
+          ) {
+            toast.error(
+              `Please complete your profile first (${profileCompletion}% / ${PROFILE_MIN_COMPLETION_PERCENT}% required). Sample quizzes are available without a full profile.`,
+              { duration: 5000, icon: '⚠️' }
+            );
+            setLoading(false);
+            setTimeout(() => {
+              router.push('/dashboard/profile');
+            }, 2000);
+            return;
+          }
+
           setQuiz(data);
 
           const maxAttempts = data.maxAttempts ?? 999;
@@ -510,19 +514,52 @@ function QuizAttemptContent() {
     }
   }, [timeLeft, hasShownTimeAlert]);
 
-  // Handle visibility change
+  // Tab switch / minimize: warn immediately; auto-close quiz if hidden longer than 15 seconds
   useEffect(() => {
+    if (!quiz || loading || submitted) return;
+
+    let hiddenSince: number | null = null;
+    let autoCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearTimer = () => {
+      if (autoCloseTimer) {
+        clearTimeout(autoCloseTimer);
+        autoCloseTimer = null;
+      }
+      hiddenSince = null;
+    };
+
     const handleVisibilityChange = () => {
-      if (document.hidden && quiz && !loading) {
-        toast.error('Please do not switch tabs or minimize the window during the test');
+      if (document.hidden) {
+        hiddenSince = Date.now();
+        toast.error('Please do not switch tabs. The quiz will close if you stay away longer than 15 seconds.');
+        autoCloseTimer = setTimeout(() => {
+          if (document.hidden) {
+            toast.error('Quiz closed: you left the tab for more than 15 seconds.');
+            try {
+              sessionStorage.setItem(`cm_quiz_tab_closed_${quizId}`, '1');
+            } catch {
+              /* ignore */
+            }
+            router.push('/dashboard/quizzes');
+          }
+        }, 15_000);
+      } else {
+        const awayMs = hiddenSince ? Date.now() - hiddenSince : 0;
+        clearTimer();
+        if (awayMs >= 15_000) {
+          toast.error('Quiz closed: you left the tab for more than 15 seconds.');
+          router.push('/dashboard/quizzes');
+        }
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
+      clearTimer();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [quiz, loading]);
+  }, [quiz, loading, submitted, quizId, router]);
 
   // Handle fullscreen change
   useEffect(() => {

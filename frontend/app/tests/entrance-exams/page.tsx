@@ -119,12 +119,17 @@ export default function EntranceExamsPage() {
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-8 leading-relaxed">
-                Comprehensive preparation for <span className="font-semibold text-blue-600 dark:text-blue-400">Engineering</span>, 
+              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-4 leading-relaxed">
+                Comprehensive preparation for <span className="font-semibold text-blue-600 dark:text-blue-400">Engineering</span>,
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400"> Medical</span>,
-                <span className="font-semibold text-amber-600 dark:text-amber-400"> Management</span>, 
-                <span className="font-semibold text-purple-600 dark:text-purple-400"> Law</span>, 
+                <span className="font-semibold text-amber-600 dark:text-amber-400"> Management</span>,
+                <span className="font-semibold text-purple-600 dark:text-purple-400"> Law</span>,
                 <span className="font-semibold text-pink-600 dark:text-pink-400"> Design</span>, and other entrance examinations
+              </p>
+              <p className="text-base text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-8 text-justify leading-relaxed">
+                From JEE and NEET to CAT, CLAT, GATE, and CUET — practice chapter tests, previous-year patterns, and
+                timed full mocks. National and state entrance tracks help Intermediate and Degree aspirants build
+                score consistency before the real exam day.
               </p>
 
               {/* Exam Types */}

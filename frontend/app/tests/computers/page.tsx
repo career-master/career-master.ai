@@ -118,12 +118,17 @@ export default function ComputerTechnologyPage() {
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-8 leading-relaxed">
-                Master <span className="font-semibold text-cyan-600 dark:text-cyan-400">Programming</span>, 
+              <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-4xl mx-auto mb-4 leading-relaxed">
+                Master <span className="font-semibold text-cyan-600 dark:text-cyan-400">Programming</span>,
                 <span className="font-semibold text-blue-600 dark:text-blue-400"> Cloud Computing</span>,
-                <span className="font-semibold text-teal-600 dark:text-teal-400"> Data Science</span>, 
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400"> AI/ML</span>, and 
+                <span className="font-semibold text-teal-600 dark:text-teal-400"> Data Science</span>,
+                <span className="font-semibold text-indigo-600 dark:text-indigo-400"> AI/ML</span>, and
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400"> Cybersecurity</span> with industry-standard tests
+              </p>
+              <p className="text-base text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-8 text-justify leading-relaxed">
+                BTech and technology learners can practice coding fundamentals, full-stack topics, databases, and
+                emerging tech through structured quizzes. Use analytics to close skill gaps before campus
+                placements, certifications, or product interviews.
               </p>
 
               {/* Tech Domains */}
