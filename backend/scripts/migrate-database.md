@@ -4,7 +4,7 @@
 Your MongoDB Atlas connection has been successfully configured!
 
 **New Database:** `careermaster`  
-**Connection:** `mongodb+srv://careermasterforyou_db_user:****@cluster0.hjokhqk.mongodb.net/careermaster`
+**Connection:** `mongodb+srv://<user>:<password>@<cluster-host>/careermaster`
 
 ## 📋 Migration Options
 
@@ -40,14 +40,14 @@ mongodump --uri="OLD_CONNECTION_STRING" --db=old_db_name --collection=roles --ou
 #### Step 2: Import to New Database
 ```bash
 # Import all collections
-mongorestore --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" ./backup/old_db_name
+mongorestore --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" ./backup/old_db_name
 
 # Or import specific collections
-mongorestore --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" --collection=users ./backup/old_db_name/users.bson
-mongorestore --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" --collection=quizzes ./backup/old_db_name/quizzes.bson
-mongorestore --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" --collection=quiz_attempts ./backup/old_db_name/quiz_attempts.bson
-mongorestore --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" --collection=batches ./backup/old_db_name/batches.bson
-mongorestore --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" --collection=roles ./backup/old_db_name/roles.bson
+mongorestore --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" --collection=users ./backup/old_db_name/users.bson
+mongorestore --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" --collection=quizzes ./backup/old_db_name/quizzes.bson
+mongorestore --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" --collection=quiz_attempts ./backup/old_db_name/quiz_attempts.bson
+mongorestore --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" --collection=batches ./backup/old_db_name/batches.bson
+mongorestore --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" --collection=roles ./backup/old_db_name/roles.bson
 ```
 
 ### Option 3: Use MongoDB Compass (GUI)

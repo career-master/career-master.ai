@@ -12,7 +12,7 @@ Since direct connection has DNS issues, here are alternative methods:
 1. Open MongoDB Compass
 2. Paste connection string:
    ```
-   mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0
+   mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0
    ```
 3. Click "Connect"
 4. If connection fails, try from a different network or use VPN
@@ -52,7 +52,7 @@ brew install mongodb-database-tools
 ### Step 2: Dump from MongoDB Atlas
 ```bash
 mongodump \
-  --uri="mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0" \
+  --uri="mongodb+srv://<user>:<password>@<cluster-host>/careermaster?appName=Cluster0" \
   --out=./backup/atlas-dump
 ```
 

@@ -27,12 +27,15 @@ class Database {
       const serverSelectionTimeout = isDev ? 10000 : 30000;
 
       const options = {
-        maxPoolSize: 10,
+        maxPoolSize: 20,
+        minPoolSize: isDev ? 0 : 2,
+        maxIdleTimeMS: 60000,
         serverSelectionTimeoutMS: serverSelectionTimeout,
         socketTimeoutMS: 45000,
         connectTimeoutMS: connectTimeout,
         retryWrites: true,
         retryReads: true,
+        w: 'majority'
       };
 
       console.log('🔄 Connecting to MongoDB...');
@@ -44,7 +47,7 @@ class Database {
         console.log('📡 Using SRV connection (MongoDB Atlas)');
         console.log('💡 If connection fails, check:');
         console.log('   1. Network Access IP whitelist in MongoDB Atlas');
-        console.log('   2. DNS resolution (try: nslookup cluster0.hjokhqk.mongodb.net)');
+        console.log('   2. DNS resolution of your Atlas cluster hostname (nslookup <cluster-host>)');
         console.log('   3. Internet connectivity');
       }
 
@@ -83,8 +86,8 @@ class Database {
         console.error('      - Click "Add IP Address" → "Allow Access from Anywhere" (0.0.0.0/0)');
         console.error('      - Wait 1-2 minutes for changes to propagate');
         console.error('   2. ✅ Test DNS resolution:');
-        console.error('      - Run: nslookup cluster0.hjokhqk.mongodb.net');
-        console.error('      - Or: dig cluster0.hjokhqk.mongodb.net');
+        console.error('      - Run: nslookup <your-cluster-host>');
+        console.error('      - Or: dig <your-cluster-host>');
         console.error('   3. ✅ Verify connection string format in .env:');
         console.error('      - Should be: mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/dbname?appName=...');
         console.error('      - Check for special characters in password (URL encode if needed)');

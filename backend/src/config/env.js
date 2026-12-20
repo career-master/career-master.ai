@@ -12,7 +12,10 @@ const env = {
   // MongoDB
   // Local MongoDB: mongodb://localhost:27017/careermaster
   // MongoDB Atlas: mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/dbname?appName=...
-  MONGODB_URI: process.env.MONGODB_URI || 'mongodb://localhost:27017/careermaster',
+  // No fallback in production: a missing URI must stop startup, never silently use a dev DB.
+  MONGODB_URI:
+    process.env.MONGODB_URI ||
+    (process.env.NODE_ENV === 'production' ? '' : 'mongodb://localhost:27017/careermaster'),
 
   // JWT Secrets
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || 'your-access-secret-key-change-in-production',
@@ -104,6 +107,25 @@ if (env.NODE_ENV === 'production') {
 
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+
+  // MongoDB must be a real remote database, not a local/dev instance.
+  if (!/^mongodb(\+srv)?:\/\//.test(env.MONGODB_URI)) {
+    throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv://');
+  }
+  if (/^mongodb(\+srv)?:\/\/([^@/]*@)?(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])([:/,]|$)/i.test(env.MONGODB_URI)) {
+    throw new Error('MONGODB_URI points at a local host; refusing to start in production.');
+  }
+
+  // JWT secrets must be explicit, strong, distinct, and not the shipped placeholders.
+  const weak = (v) => v.length < 32 || /change-in-production|your-.*-secret|changeme|secret123/i.test(v);
+  for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+    if (weak(env[key])) {
+      throw new Error(`${key} must be at least 32 characters and not a placeholder (generate: openssl rand -hex 48)`);
+    }
+  }
+  if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different');
   }
 }
 

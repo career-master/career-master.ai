@@ -17,7 +17,7 @@ require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const mongoose = require('mongoose');
 
 // Source: MongoDB Atlas
-const SOURCE_URI = process.env.SOURCE_MONGODB_URI || 'mongodb+srv://careermasterforyou_db_user:2025@cluster0.hjokhqk.mongodb.net/careermaster?appName=Cluster0';
+const SOURCE_URI = process.env.SOURCE_MONGODB_URI;
 const SOURCE_DB_NAME = 'careermaster';
 
 // Destination: Local MongoDB

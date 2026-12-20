@@ -5,6 +5,7 @@ const app = require('./src/app.js');
 const database = require('./src/config/db');
 const env = require('./src/config/env');
 const RolesService = require('./src/roles/roles.service');
+const { ensureSuperAdmin } = require('./src/user/super-admin.init');
 const QuizAttemptRetentionService = require('./src/reports/quiz_attempt_retention.service');
 
 /**
@@ -66,6 +67,13 @@ async function startServer() {
     } catch (error) {
       console.warn('⚠️  Warning: Could not initialize default roles:', error.message);
       // Continue even if role initialization fails
+    }
+
+    // Ensure a Super Admin exists (idempotent; never modifies existing data)
+    try {
+      await ensureSuperAdmin();
+    } catch (error) {
+      console.warn('⚠️  Warning: Super Admin initialization failed:', error.message);
     }
 
     // Quiz attempt retention:
