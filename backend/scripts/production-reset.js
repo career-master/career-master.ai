@@ -8,7 +8,7 @@ const { execFileSync } = require('node:child_process');
 const mongoose = require('mongoose');
 
 const COURSE = ['subjects', 'topics', 'cheatsheets', 'quiz_sets', 'quizzes', 'domains', 'categories'];
-const SYSTEM = new Set(['roles', 'settings']);
+const SYSTEM = new Set(['roles', 'settings', 'batches']);
 const AUTHOR_FIELDS = [
   ['subjects', 'createdBy'], ['topics', 'createdBy'],
   ['cheatsheets', 'createdBy'], ['quiz_sets', 'assignedBy'],
